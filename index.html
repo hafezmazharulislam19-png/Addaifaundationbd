@@ -401,12 +401,12 @@ function score(r){if(!r)return 0;let t=0;PR.forEach(([k])=>{t+=({"জামা�
   const z=Object.values(r.z||{}).reduce((a,b)=>a+b,0);return Math.round(t+Math.min(z/100,1)*15+Math.min((r.q||0)/5,1)*15+(r.d?10:0))}
 const head=r=>"পাঁচ ওয়াক্ত নামাজ (জামাতে "+bn(PR.filter(p=>r.p[p[0]]==="জামাতে").length)+"/৫) | আজকের স্কোর "+bn(score(r))+"%";
 function drawAmal(){
-  const need=!isAdmin&&!store.name;$("#tabA .datebar").hidden=need;$("#dText").hidden=need;
+  const need=!store.name;$("#tabA .datebar").hidden=need;$("#dText").hidden=need;
   if(need){const box=$("#amal");box.textContent="";const c=el("div","card"),i=el("input","t"),b=el("button","sm p","প্রবেশ করুন"),a=el("div","acts");
     i.maxLength=60;i.placeholder="আপনার নাম লিখুন";i.setAttribute("aria-label","আপনার নাম");
     const go=()=>{const v=i.value.trim();if(!v){i.focus();return}store.name=v;save();drawAmal()};
     b.onclick=go;i.onkeydown=e=>{if(e.key==="Enter")go()};a.append(b);
-    c.append(el("h3",null,"নিজের নাম দিয়ে প্রবেশ করুন"),el("div","sub","আপনার আমল এই নামে অ্যাডমিনের কাছে পৌঁছাবে।"),i,a);box.append(c);return}
+    c.append(el("h3",null,"নিজের নাম দিয়ে প্রবেশ করুন"),el("div","sub","আপনার আমল এই নামে রিপোর্টে থাকবে।"),i,a);box.append(c);return}
   $("#dIn").value=date;const dt=new Date(date+"T12:00:00");
   let tx=dt.toLocaleDateString("bn-BD",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
   try{tx+=" | "+dt.toLocaleDateString("bn-BD-u-ca-islamic-umalqura",{day:"numeric",month:"long",year:"numeric"})}catch(e){}
@@ -675,11 +675,11 @@ function push(k){const s=JSON.stringify(store[k]),b=db.batch();last[k]=s;(store.
   b.commit().then(()=>{if(last[k]===s){delete store.dirty[k];persist()}}).catch(e=>{delete last[k];syncErr(e)})}
 function syncSave(){
   if(!db||!uid)return;
-  if(isAdmin){if(ready)KEYS.forEach(k=>{if(JSON.stringify(store[k])!==last[k])push(k)})}
-  else{clearTimeout(amalT);amalT=setTimeout(sendAmal,1500)}
+  if(isAdmin&&ready)KEYS.forEach(k=>{if(JSON.stringify(store[k])!==last[k])push(k)});
+  clearTimeout(amalT);amalT=setTimeout(sendAmal,1500)
 }
 function sendAmal(){
-  if(!db||!uid||isAdmin||!store.name)return;
+  if(!db||!uid||!store.name||(!isAdmin&&store.adminDevice))return;
   const days={};Object.keys(store.days).sort().slice(-70).forEach(d=>{if(score(store.days[d])>0)days[d]=store.days[d]});
   const s=JSON.stringify({name:store.name,days});if(s===sentAmal||!Object.keys(days).length)return;sentAmal=s;
   db.collection("amal").doc(uid).set({data:s}).catch(e=>{sentAmal="";syncErr(e)});
@@ -704,6 +704,7 @@ function startSync(){
     ready=true;if(ch){persist();redraw()}};
   listen("public",q=>{pub=read("public",q);merge()});
   listen("private",q=>{prv=read("private",q);merge()});
+  sendAmal();
   listen("amal",q=>{const m={};q.forEach(d=>{try{const x=JSON.parse(d.data().data);let n=x.name;if(m[n])n+=" ("+d.id.slice(0,4)+")";m[n]=x.days}catch(e){}});
     store.memberDays=m;persist();if(curTab==="R")drawAll()});
 }
@@ -712,7 +713,7 @@ function initSync(){
   firebase.initializeApp(FB);auth=firebase.auth();db=firebase.firestore();
   auth.onAuthStateChanged(u=>{
     if(!u){uid="";isAdmin=false;role();auth.signInAnonymously().catch(syncErr);return}
-    uid=u.uid;isAdmin=!u.isAnonymous&&u.email===ADMIN_EMAIL;sentAmal="";startSync();redraw();if(curTab==="P")drawSettings()});
+    uid=u.uid;isAdmin=!u.isAnonymous&&u.email===ADMIN_EMAIL;sentAmal="";if(isAdmin&&!store.adminDevice){store.adminDevice=true;persist()}startSync();redraw();if(curTab==="P")drawSettings()});
 }
 const askAdmin=()=>{sheet("অ্যাডমিন পাসওয়ার্ড দিন",[{k:"pin",l:"পাসওয়ার্ড"}],async v=>{
   if(!auth){sheetErr("ইন্টারনেট সংযোগ লাগবে।");return false}
