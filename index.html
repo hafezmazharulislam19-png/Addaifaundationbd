@@ -105,6 +105,10 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
 .mem{display:flex;justify-content:space-between;gap:8px;align-items:center}
 .mem a{color:var(--accent);text-decoration:none;font-weight:600}
 .guide li{margin:4px 0}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;background:var(--surface);border-top:1px solid var(--line);padding:4px 6px calc(4px + env(safe-area-inset-bottom,0px))}
+.nav button{flex:1;border:none;background:none;color:var(--muted);border-radius:12px;padding:4px 2px;font-size:12px;line-height:1.3}
+.nav button b{display:block;font-size:20px;font-weight:400}.nav button.on{background:var(--chip);color:var(--accent);font-weight:700}
+.wrap{padding-bottom:90px}
 </style>
 </head>
 <body>
@@ -182,6 +186,7 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
 <section id="tabC" hidden><div class="card" id="waBox"></div></section>
 <section id="tabG" hidden><div class="card guide" id="guide"></div></section>
 </div>
+<nav class="nav" id="nav" aria-label="প্রধান মেনু"></nav>
 <div class="ov" id="ov" hidden><div class="sheet" id="sheet"></div></div>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
@@ -346,9 +351,22 @@ const TABS=[["M","📖","মূলনীতি"],["K","🌿","কার্যক
 TABS.forEach(([k,i,t])=>{const b=el("button","tile");b.append(el("b",null,i),el("span",null,t));b.onclick=()=>tab(k);$("#tiles").append(b)});
 let curTab="H";
 function afterRole(){tab(curTab)}
-function tab(n){curTab=n;["H",...TABS.map(x=>x[0])].forEach(k=>{$("#tab"+k).hidden=k!==n});$("#back").hidden=n==="H";window.scrollTo(0,0);
+function tab(n){curTab=n;markNav();syncBack();["H",...TABS.map(x=>x[0])].forEach(k=>{$("#tab"+k).hidden=k!==n});$("#back").hidden=n==="H";window.scrollTo(0,0);
   ({H:drawHome,M:()=>vM.draw(),K:()=>vK.draw(),A:drawAmal,R:()=>{drawProg();drawAll()},L:drawLedger,D:drawDocs,T:drawMem,V:drawMeets,P:drawSettings,G:drawGuide,C:drawWa})[n]();role()}
 $("#back").onclick=()=>tab("H");
+/* bottom menu */
+[["H","🏠","হোম"],["A","🕌","আমল"],["L","💰","হিসাব"],["P","⚙️","সেটিং"]].forEach(([k,i,t])=>{const b=el("button",k==="H"?"on":"");b.dataset.k=k;b.append(el("b",null,i),el("span",null,t));b.onclick=()=>tab(k);$("#nav").append(b)});
+function markNav(){document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.k===curTab))}
+/* phone back button: close the form first, then return home */
+let depth=(history.state&&history.state.d)||0,skipPop=false;
+function syncBack(){
+  if(skipPop)return;const want=(curTab!=="H"?1:0)+($("#ov").hidden?0:1);
+  try{while(depth<want)history.pushState({d:++depth},"");if(want<depth){skipPop=true;history.go(want-depth)}}catch(e){}
+}
+window.addEventListener("popstate",e=>{depth=(e.state&&e.state.d)||0;
+  if(skipPop){skipPop=false;syncBack();return}
+  if(!$("#ov").hidden)$("#ov").hidden=true;else if(curTab!=="H")tab("H")});
+new MutationObserver(syncBack).observe($("#ov"),{attributes:true,attributeFilter:["hidden"]});
 
 /* slide views */
 function mkView(root,title,pred,defArea,withDocs){
