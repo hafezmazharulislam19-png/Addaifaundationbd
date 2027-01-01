@@ -315,6 +315,11 @@ function postCard(){
   if(p.image){const i=el("img","pimg");i.src=p.image;i.alt="পোস্টের ছবি";c.append(i)}
   c.append(el("p",null,p.text));if(p.src)c.append(el("div","sub",p.src+" | "+bn(p.date)));
   const rx=el("div","acts");rx.id="rx";fillReacts(rx,p.id);c.append(rx);
+  const ed=A(el("button","sm","সম্পাদনা"));
+  ed.onclick=()=>sheet("পোস্ট সম্পাদনা",[{k:"kind",l:"ধরন",t:"select",o:["হাদীস","আয়াত","ছবি"],v:p.kind},{k:"text",l:"লেখা",t:"area",v:p.text},{k:"src",l:"সূত্র",v:p.src},{k:"file",l:"নতুন ছবি (না বাছলে আগেরটি থাকবে)",t:"file"}],async v=>{
+    const im=v.file.length?await shrink(v.file[0],1000):p.image;if(!v.text&&!im)return false;
+    store.posts=store.posts.map(y=>y.id===p.id?{...y,kind:v.kind,text:v.text,src:v.src,image:im||""}:y);save();drawCover();drawHome()});
+  c.append(ed);
   const x=A(el("button","sm d","মুছুন"));confirmBtn(x,()=>{store.posts=store.posts.filter(y=>y.id!==p.id);save();drawCover();drawHome()});c.append(x);return c;
 }
 
