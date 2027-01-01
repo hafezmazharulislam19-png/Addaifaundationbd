@@ -248,7 +248,7 @@ const SL=[
 
 const PR=[["f","ফজর"],["z","যোহর"],["a","আসর"],["m","মাগরিব"],["i","এশা"]];
 const ST=["জামাতে","একা","কাযা"];
-const ZK=[["t","লা ইলাহা ইল্লাল্লাহু"],["s","সুবহানাল্লাহ"],["h","আলহামদুলিল্লাহ"],["k","আল্লাহু আকবার"],["d","দুরূদ (সাল্লাল্লাহু আলাইহি ওয়া সাল্লাম)"],["b","সুবহানাল্লাহি ওয়া বিহামদিহী"],["y","সুবহানাল্লাহিল আযীম"]];
+const ZK=[["t","লা ইলাহা ইল্লাল্লাহু"],["s","সুবহানাল্লাহ"],["h","আলহামদুলিল্লাহ"],["k","আল্লাহু আকবার"],["d","দুরূদ (সাল্লাল্লাহু আলাইহি ওয়া সাল্লাম)"],["b","সুবহানাল্লাহি ওয়া বিহামদিহী"],["y","সুবহানাল্লাহিল আযীম"],["g","ইস্তেগফার (আস্তাগফিরুল্লাহ)"]];
 const FUNDS=["সাধারণ অনুদান","যাকাত","সাদাকা","সাদাকাতুল ফিতর","কোরবানি","অন্যান্য"];
 const blank=()=>({p:{},n:{},z:{},q:0,d:false});
 
@@ -447,6 +447,8 @@ function drawAmal(){
     const ad=m=>{const b=el("button",null,"+"+bn(m));b.onclick=()=>{rec.z[k]=(rec.z[k]||0)+m;i.value=rec.z[k];save();$("#sc").textContent=head(rec)};return b};
     r.append(ad(1),ad(10),i);c2.append(r)});
   box.append(c2);
+  const ct=el("div","card");ct.append(el("h3",null,"তাহাজ্জুদ"));const tl=el("label","seg"),tc=el("input");tc.type="checkbox";tc.checked=!!rec.th;
+  tc.onchange=()=>{rec.th=tc.checked;save()};tl.append(tc,"আজ রাতে তাহাজ্জুদ পড়েছি");ct.append(tl);box.append(ct);
   const c3=el("div","card");c3.append(el("h3",null,"কুরআন তিলাওয়াত"));const qr=el("div","zr");qr.append(el("span",null,"আজ কত পৃষ্ঠা"));
   const qi=el("input");qi.type="number";qi.min="0";qi.inputMode="numeric";qi.value=rec.q||0;qi.oninput=()=>{rec.q=Math.max(0,parseInt(qi.value)||0);save();$("#sc").textContent=head(rec)};
   qr.append(qi);c3.append(qr);box.append(c3);
@@ -458,11 +460,11 @@ $("#dPrev").onclick=()=>setDate(addDays(date,-1));$("#dNext").onclick=()=>setDat
 $("#dToday").onclick=()=>setDate(today());$("#dIn").onchange=e=>{if(e.target.value)setDate(e.target.value)};
 
 /* report */
-function win(dd,from){let sc=0,j=0,e=0,k=0,n=0,z=0,q=0,du=0;
+function win(dd,from){let sc=0,j=0,e=0,k=0,n=0,z=0,q=0,du=0,th=0;
   for(let i=0;i<span;i++){const r=dd[addDays(today(),-(from+i))];sc+=score(r);
-    if(r){PR.forEach(([x])=>{const s=r.p[x];if(s==="জামাতে")j++;else if(s==="একা")e++;else if(s==="কাযা")k++;if(r.n&&r.n[x])n++});z+=Object.values(r.z||{}).reduce((a,b)=>a+b,0);q+=r.q||0;if(r.d)du++}}
-  return{avg:sc/span,j,e,k,n,z,q,du}}
-function summ(c){return "জামাতে "+bn(c.j)+", একা "+bn(c.e)+", কাযা "+bn(c.k)+" | সুন্নাহ আমল "+bn(c.n)+" | যিকির "+bn(c.z)+" | তিলাওয়াত "+bn(c.q)+" পৃষ্ঠা | দোয়ার দিন "+bn(c.du)}
+    if(r){PR.forEach(([x])=>{const s=r.p[x];if(s==="জামাতে")j++;else if(s==="একা")e++;else if(s==="কাযা")k++;if(r.n&&r.n[x])n++});z+=Object.values(r.z||{}).reduce((a,b)=>a+b,0);q+=r.q||0;if(r.d)du++;if(r.th)th++}}
+  return{avg:sc/span,j,e,k,n,z,q,du,th}}
+function summ(c){return "জামাতে "+bn(c.j)+", একা "+bn(c.e)+", কাযা "+bn(c.k)+" | সুন্নাহ আমল "+bn(c.n)+" | যিকির "+bn(c.z)+" | তিলাওয়াত "+bn(c.q)+" পৃষ্ঠা | দোয়ার দিন "+bn(c.du)+" | তাহাজ্জুদ "+bn(c.th)+" দিন"}
 function repCard(name,dd){
   const c=win(dd,0),p=win(dd,span),ch=Math.round(c.avg-p.avg),k=el("div","card"),t=el("div","row");
   k.append(el("h3",null,name));
@@ -475,16 +477,16 @@ function setSpan(n){span=n;$("#w7").classList.toggle("on",n===7);$("#w30").class
 $("#w7").onclick=()=>setSpan(7);$("#w30").onclick=()=>setSpan(30);
 $("#cp").onclick=async()=>{const t=report();try{await navigator.clipboard.writeText(t);notice("রিপোর্ট কপি হয়েছে। এখন পেস্ট করে পাঠান।")}catch(e){const a=document.createElement("textarea");a.value=t;document.body.append(a);a.select();let ok=false;try{ok=document.execCommand("copy")}catch(x){}a.remove();notice(ok?"রিপোর্ট কপি হয়েছে।":"কপি করা যায়নি, হোয়াটসঅ্যাপ বোতাম ব্যবহার করুন।")}};
 $("#wa").onclick=()=>window.open("https://wa.me/?text="+encodeURIComponent(report()),"_blank");
-$("#csvA").onclick=()=>{let o="\uFEFFতারিখ,স্কোর %,জামাতে,একা,কাযা,সুন্নাহ আমল,যিকির,তিলাওয়াত পৃষ্ঠা,দোয়া\n";
+$("#csvA").onclick=()=>{let o="\uFEFFতারিখ,স্কোর %,জামাতে,একা,কাযা,সুন্নাহ আমল,যিকির,তিলাওয়াত পৃষ্ঠা,দোয়া,তাহাজ্জুদ\n";
   Object.keys(store.days).sort().forEach(d=>{const r=store.days[d];let j=0,e=0,k=0,n=0;PR.forEach(([x])=>{const s=r.p[x];if(s==="জামাতে")j++;else if(s==="একা")e++;else if(s==="কাযা")k++;if(r.n&&r.n[x])n++});
-    o+=[d,score(r),j,e,k,n,Object.values(r.z||{}).reduce((a,b)=>a+b,0),r.q||0,r.d?"হ্যাঁ":"না"].join(",")+"\n"});download("amal-"+today()+".csv",o)};
+    o+=[d,score(r),j,e,k,n,Object.values(r.z||{}).reduce((a,b)=>a+b,0),r.q||0,r.d?"হ্যাঁ":"না",r.th?"হ্যাঁ":"না"].join(",")+"\n"});download("amal-"+today()+".csv",o)};
 function drawAll(){
   const b=$("#allRep");b.textContent="";const names=Object.keys(store.memberDays);
   if(!names.length){b.append(el("div","sub","এখনো কোনো সদস্যের আমল আসেনি।"));return}
   names.sort((a,c)=>a.localeCompare(c,"bn")).forEach(n=>b.append(repCard(n,store.memberDays[n])));
 }
-$("#csvAll").onclick=()=>{let o="\uFEFFসদস্য,সময়কাল,এখনকার গড় %,আগের গড় %,পরিবর্তন %,জামাতে,একা,কাযা,সুন্নাহ আমল,যিকির,তিলাওয়াত পৃষ্ঠা,দোয়ার দিন\n";
-  Object.keys(store.memberDays).forEach(n=>{const d=store.memberDays[n],c=win(d,0),p=win(d,span);o+=['"'+n+'"',span===7?"সাপ্তাহিক":"মাসিক",Math.round(c.avg),Math.round(p.avg),Math.round(c.avg-p.avg),c.j,c.e,c.k,c.n,c.z,c.q,c.du].join(",")+"\n"});
+$("#csvAll").onclick=()=>{let o="\uFEFFসদস্য,সময়কাল,এখনকার গড় %,আগের গড় %,পরিবর্তন %,জামাতে,একা,কাযা,সুন্নাহ আমল,যিকির,তিলাওয়াত পৃষ্ঠা,দোয়ার দিন,তাহাজ্জুদ দিন\n";
+  Object.keys(store.memberDays).forEach(n=>{const d=store.memberDays[n],c=win(d,0),p=win(d,span);o+=['"'+n+'"',span===7?"সাপ্তাহিক":"মাসিক",Math.round(c.avg),Math.round(p.avg),Math.round(c.avg-p.avg),c.j,c.e,c.k,c.n,c.z,c.q,c.du,c.th].join(",")+"\n"});
   download("sobar-amal-"+today()+".csv","\uFEFF"===o?"":o)};
 
 /* ledger */
@@ -701,7 +703,7 @@ function syncSave(){
 }
 function sendAmal(){
   if(!db||!uid||!store.name||(!isAdmin&&store.adminDevice))return;
-  const days={};Object.keys(store.days).sort().slice(-70).forEach(d=>{if(score(store.days[d])>0)days[d]=store.days[d]});
+  const days={};Object.keys(store.days).sort().slice(-70).forEach(d=>{if(score(store.days[d])>0||store.days[d].th)days[d]=store.days[d]});
   const s=JSON.stringify({name:store.name,days});if(s===sentAmal||!Object.keys(days).length)return;sentAmal=s;
   db.collection("amal").doc(uid).set({data:s}).catch(e=>{sentAmal="";syncErr(e)});
 }
