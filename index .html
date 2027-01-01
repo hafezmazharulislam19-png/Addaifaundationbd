@@ -396,11 +396,18 @@ function score(r){if(!r)return 0;let t=0;PR.forEach(([k])=>{t+=({"জামা�
   const z=Object.values(r.z||{}).reduce((a,b)=>a+b,0);return Math.round(t+Math.min(z/100,1)*15+Math.min((r.q||0)/5,1)*15+(r.d?10:0))}
 const head=r=>"পাঁচ ওয়াক্ত নামাজ (জামাতে "+bn(PR.filter(p=>r.p[p[0]]==="জামাতে").length)+"/৫) | আজকের স্কোর "+bn(score(r))+"%";
 function drawAmal(){
+  const need=!isAdmin&&!store.name;$("#tabA .datebar").hidden=need;$("#dText").hidden=need;
+  if(need){const box=$("#amal");box.textContent="";const c=el("div","card"),i=el("input","t"),b=el("button","sm p","প্রবেশ করুন"),a=el("div","acts");
+    i.maxLength=60;i.placeholder="আপনার নাম লিখুন";i.setAttribute("aria-label","আপনার নাম");
+    const go=()=>{const v=i.value.trim();if(!v){i.focus();return}store.name=v;save();drawAmal()};
+    b.onclick=go;i.onkeydown=e=>{if(e.key==="Enter")go()};a.append(b);
+    c.append(el("h3",null,"নিজের নাম দিয়ে প্রবেশ করুন"),el("div","sub","আপনার আমল এই নামে অ্যাডমিনের কাছে পৌঁছাবে।"),i,a);box.append(c);return}
   $("#dIn").value=date;const dt=new Date(date+"T12:00:00");
   let tx=dt.toLocaleDateString("bn-BD",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
   try{tx+=" | "+dt.toLocaleDateString("bn-BD-u-ca-islamic-umalqura",{day:"numeric",month:"long",year:"numeric"})}catch(e){}
   $("#dText").textContent=tx;
   const rec=store.days[date]=store.days[date]||blank(),box=$("#amal");box.textContent="";
+  if(store.name)box.append(el("div","sub","নাম: "+store.name+" (বদলাতে সেটিং-এ যান)"));
   const c1=el("div","card"),h=el("h3",null,head(rec));h.id="sc";c1.append(h);
   PR.forEach(([k,n])=>{const r=el("div","pr");r.append(el("b",null,n));const sg=el("div","seg");
     ST.forEach(s=>{const b=el("button",rec.p[k]===s?"on":"",s);b.onclick=()=>{rec.p[k]=rec.p[k]===s?"":s;save();drawAmal()};sg.append(b)});
