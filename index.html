@@ -187,7 +187,7 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
 <div class="card"><h3>আপনার নাম</h3><input class="t" id="nm" maxlength="60" placeholder="নাম লিখুন"></div>
 <div class="card adm"><h3>অ্যাডমিন মোড</h3><div class="sub" id="admState"></div><div class="acts"><button class="sm" id="admOff" hidden>অ্যাডমিন মোড বন্ধ</button></div>
 <div class="sub">অ্যাডমিন মোডে পোস্ট, স্লাইড, হিসাব, সদস্যের তালিকা ও সভার রেকর্ড বদলানো যায়। এটি ফোনের ভেতরের হালকা নিয়ম, ব্যাংকের মতো কঠিন নিরাপত্তা নয়।</div></div>
-<div class="card"><h3>অ্যাপ লক (পিন)</h3><div class="sub" id="pinState"></div><div class="acts"><button class="sm p" id="pinSet">পিন সেট করুন</button><button class="sm d" id="pinDel" hidden>পিন বাদ দিন</button></div></div>
+<div class="card" id="pinCard"><h3>অ্যাপ লক (পিন)</h3><div class="sub" id="pinState"></div><div class="acts"><button class="sm p" id="pinSet">পিন সেট করুন</button><button class="sm d" id="pinDel" hidden>পিন বাদ দিন</button></div></div>
 <div class="card"><h3>ব্যাকআপ</h3><div class="sub">ফোন বদলালে বা ব্রাউজারের তথ্য মুছলে সব চলে যেতে পারে। মাঝে মাঝে ব্যাকআপ নামান।</div>
 <div class="acts"><button class="sm" id="bk">ব্যাকআপ নামান</button><button class="sm" id="rs">ব্যাকআপ ফেরত আনুন</button><input type="file" id="rf" accept=".json,application/json" hidden></div></div>
 </section>
@@ -698,7 +698,7 @@ function drawHijri(){let c=$("#hjCard");if(!c){c=A(el("div","card"));c.id="hjCar
   c.append(el("h3",null,"বাংলাদেশের হিজরি তারিখ"),el("div","sub","আজ: "+hijri(new Date(Date.now()+o*864e5))+" (চাঁদ দেখা অনুযায়ী মিলিয়ে নিন)"));
   [["− ১ দিন",-1],["+ ১ দিন",1]].forEach(([t,k])=>{const b=el("button","sm",t);b.onclick=()=>{store.hijriOff=Math.max(-3,Math.min(2,o+k));save();drawHijri()};row.append(b)});c.append(row)}
 function drawSettings(){drawHijri();$("#nm").value=store.name;$("#pinState").textContent=store.pin?"অ্যাপ লক চালু আছে।":"অ্যাপ লক বন্ধ আছে।";$("#pinDel").hidden=!store.pin;
-  $("#admState").textContent=isAdmin?"আপনি এখন অ্যাডমিন মোডে আছেন।":"অ্যাডমিন মোড বন্ধ আছে। ";$("#admOff").hidden=!isAdmin;role()}
+  $("#admState").textContent=isAdmin?"আপনি এখন অ্যাডমিন মোডে আছেন।":"অ্যাডমিন মোড বন্ধ আছে। ";$("#admOff").hidden=!isAdmin;$("#pinCard").hidden=!isAdmin&&!store.pin;role()}
 $("#nm").oninput=e=>{store.name=e.target.value.trim();save()};
 let taps=0,tapT;
 $(".hd .logo").onclick=()=>{if(isAdmin)return;clearTimeout(tapT);tapT=setTimeout(()=>{taps=0},2000);if(++taps>=5){taps=0;askAdmin()}};
