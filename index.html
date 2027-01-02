@@ -40,6 +40,7 @@ button{font:inherit;cursor:pointer}
 .slide h2{margin:10px 0 8px;font-size:21px;color:var(--accent)}.slide p{margin:6px 0}
 .q{border-left:4px solid var(--accent);padding-left:10px;color:var(--muted);font-size:15px}
 [hidden].ctl,.track[hidden]{display:none}.onep{display:block;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);color:var(--text);padding:9px 0;font:inherit}.onep b{display:block}.onep span{display:block;font-size:14px;opacity:.75}.onep small{margin-left:6px;font-size:11px;font-weight:400;border:1px solid #f2b632;border-radius:999px;padding:1px 7px}.onec h3{color:var(--accent)}
+section.lk>:not(.gate):not(.list){display:none!important}.run{border-top:1px solid var(--line);padding:9px 0}.run b{display:block}.run .chip{margin-left:6px;font-weight:400}
 .ctl{display:flex;align-items:center;justify-content:space-between;margin-top:10px}
 .ctl button{border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:10px;padding:6px 16px;font-size:18px}
 .dots{color:var(--muted);font-size:14px}
@@ -173,6 +174,7 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
 <div class="top"><h3>সদস্যদের নাম ও নম্বর</h3><button class="sm p adm" id="addT">+ সদস্য</button></div>
 <div class="sub">এই তালিকা গোপন রাখুন, বাইরের কাউকে দেবেন না।</div><div class="sub nadm">গোপনীয়তার জন্য সদস্য তালিকা শুধু অ্যাডমিন দেখতে পান।</div><div id="tlist" class="adm"></div>
 </section>
+<section id="tabW" hidden></section>
 <section id="tabV" hidden>
 <div class="top"><h3>সাপ্তাহিক সভা ও সিদ্ধান্ত</h3><button class="sm p adm" id="addV">+ সভা</button></div>
 
@@ -254,7 +256,7 @@ const FUNDS=["সাধারণ অনুদান","যাকাত","সা�
 const blank=()=>({p:{},n:{},z:{},q:0,d:false});
 
 const KEY="adDaiAppV2";
-let store={name:"",days:{},slides:null,tasks:{},sdocs:{},ledger:[],docs:[],posts:[],members:[],meets:[],nextMeet:"",memberDays:{},pin:"",admin:"",adminOn:false,waLink:"",hijriOff:-1};
+let store={name:"",days:{},slides:null,tasks:{},sdocs:{},ledger:[],docs:[],posts:[],members:[],meets:[],nextMeet:"",memberDays:{},pin:"",admin:"",adminOn:false,waLink:"",hijriOff:-1,runs:[],vault:null,vk:"",vsalt:"",sealed:""};
 function load(){
   try{
     let r=localStorage.getItem(KEY);
@@ -347,6 +349,7 @@ function drawHome(){
   const c3=el("div","card");c3.append(el("h3",null,"লক্ষ্য"),el("p",null,"কুরআন ও সুন্নাহর বিশুদ্ধ জ্ঞান প্রচার, নীতি-নৈতিকতার চর্চা এবং নিঃস্বার্থ মানবসেবার মাধ্যমে একটি আদর্শ ও কল্যাণময় সমাজ বিনির্মাণ করা।"),el("h3",null,"উদ্দেশ্য"),el("p",null,"আল্লাহর সন্তুষ্টি অর্জন এবং দুনিয়া ও আখেরাতের কল্যাণ লাভ।"));h.append(c3);
   const t=totals(),c4=el("div","card");c4.append(el("h3",null,"বর্তমান জের"),el("div","big2",tk(t.i-t.o)),el("div","sub","আদায়/জমা "+tk(t.i)+" | ব্যয় "+tk(t.o)));
   const b4=el("button","sm p","হিসাব দেখুন");b4.onclick=()=>tab("L");c4.append(b4);h.append(c4);
+  if(isLocked()){const c=el("div","card"),b=el("button","sm p","পিন দিয়ে খুলুন");b.onclick=()=>tab("V");c.append(el("h3",null,"সভা ও সিদ্ধান্ত"),el("div","sub","🔒 শুধু নির্দিষ্ট সদস্যদের জন্য"),b);h.append(c)}
   const c5=el("div","card"),lm=[...store.meets].sort((a,b)=>b.date.localeCompare(a.date))[0];
   c5.append(el("h3",null,"সভা ও সিদ্ধান্ত"),el("div","sub","পরবর্তী সভা: "+(store.nextMeet?bn(store.nextMeet):"ঠিক হয়নি")));
   if(lm)c5.append(el("p",null,"সর্বশেষ সিদ্ধান্ত ("+bn(lm.date)+"): "+(lm.decision||"-")));
@@ -357,12 +360,12 @@ function drawHome(){
   const b6=el("button","sm p","নির্দেশিকা পড়ুন");b6.onclick=()=>tab("G");c6.append(b6);h.append(c6);
   role();
 }
-const TABS=[["M","📖","মূলনীতি"],["K","🌿","কার্যক্রম"],["A","🕌","দৈনিক আমল"],["R","📊","আমলের রিপোর্ট"],["L","💰","আয়-ব্যয়"],["V","📝","সভা ও সিদ্ধান্ত"],["C","💬","আলোচনা (হোয়াটসঅ্যাপ)"],["T","👥","সদস্য তালিকা"],["D","🗂","সাধারণ ডকুমেন্ট"],["G","❓","নির্দেশিকা"],["P","⚙️","সেটিং"]];
+const TABS=[["M","📖","মূলনীতি"],["K","🌿","কার্যক্রম"],["A","🕌","দৈনিক আমল"],["R","📊","আমলের রিপোর্ট"],["L","💰","আয়-ব্যয়"],["W","📍","চলমান কার্যক্রম"],["V","📝","সভা ও সিদ্ধান্ত"],["C","💬","আলোচনা (হোয়াটসঅ্যাপ)"],["T","👥","সদস্য তালিকা"],["D","🗂","সাধারণ ডকুমেন্ট"],["G","❓","নির্দেশিকা"],["P","⚙️","সেটিং"]];
 TABS.forEach(([k,i,t])=>{const b=el("button","tile");b.append(el("b",null,i),el("span",null,t));b.onclick=()=>tab(k);$("#tiles").append(b)});
 let curTab="H";
 function afterRole(){tab(curTab)}
 function tab(n){curTab=n;markNav();syncBack();["H",...TABS.map(x=>x[0])].forEach(k=>{$("#tab"+k).hidden=k!==n});$("#back").hidden=n==="H";window.scrollTo(0,0);
-  ({H:drawHome,M:()=>vM.draw(),K:()=>vK.draw(),A:drawAmal,R:()=>{drawProg();drawAll()},L:drawLedger,D:drawDocs,T:drawMem,V:drawMeets,P:drawSettings,G:drawGuide,C:drawWa})[n]();role()}
+  ({H:drawHome,M:()=>vM.draw(),K:()=>vK.draw(),A:drawAmal,R:()=>{drawProg();drawAll()},L:drawLedger,D:drawDocs,T:drawMem,V:drawMeets,W:drawRuns,P:drawSettings,G:drawGuide,C:drawWa})[n]();role()}
 $("#back").onclick=()=>tab("H");
 /* bottom menu */
 [["H","🏠","হোম"],["A","🕌","আমল"],["L","💰","হিসাব"],["P","⚙️","সেটিং"]].forEach(([k,i,t])=>{const b=el("button",k==="H"?"on":"");b.dataset.k=k;b.append(el("b",null,i),el("span",null,t));b.onclick=()=>tab(k);$("#nav").append(b)});
@@ -637,6 +640,7 @@ $("#addT").onclick=()=>sheet("নতুন সদস্য",memF(null),v=>{if(!v
 
 /* meetings */
 function drawMeets(){
+  lockView($("#tabV"));if(isLocked())return role();
   $("#nextM").textContent=store.nextMeet?bn(store.nextMeet):"এখনো ঠিক করা হয়নি";
   const b=$("#vlist");b.textContent="";if(!store.meets.length)b.append(el("div","sub","এখনো কোনো সভার রেকর্ড নেই।"));
   [...store.meets].sort((a,c)=>c.date.localeCompare(a.date)).forEach(m=>{
@@ -708,7 +712,7 @@ $("#pinGo").onclick=unlock;$("#pinIn").onkeydown=e=>{if(e.key==="Enter")unlock()
 /* ---- server sync (Firebase) ---- */
 const FB={apiKey:"AIzaSyBnsfLt3yJxxfUgHEjG4FzKiihUEnYGBvA",authDomain:"ad-dai-foundation.firebaseapp.com",projectId:"ad-dai-foundation",storageBucket:"ad-dai-foundation.firebasestorage.app",messagingSenderId:"524601324840",appId:"1:524601324840:web:93a91df98634e65cae4c1d"};
 const ADMIN_EMAIL="admin@ad-dai-foundation.firebaseapp.com";
-const KEYS=["posts","slides","tasks","sdocs","ledger","members","meets","nextMeet","docs","waLink","hijriOff"],PRIV=["ledger","members"],CH=200000;
+const KEYS=["posts","slides","tasks","sdocs","ledger","members","meets","nextMeet","docs","waLink","hijriOff","runs","vault"],SEC=["meets","nextMeet","runs"],PRIV=["ledger","members",...SEC],CH=200000;
 let db=null,auth=null,uid="",ready=false,unsubs=[],last={},count={public:{},private:{}},amalT=0,sentAmal="";
 const hideNames=l=>l.map(e=>({...e,who:"",note:"",purpose:""}));
 function redraw(){drawCover();if($("#ov").hidden&&!["A","P"].includes(curTab))tab(curTab);else role()}
@@ -717,11 +721,12 @@ function putKey(b,col,k,val){const s=JSON.stringify(val),n=Math.max(1,Math.ceil(
   for(let i=0;i<n;i++)b.set(db.collection(col).doc(k+"_"+i),{k,i,n,s:s.slice(i*CH,(i+1)*CH)});
   for(let i=n;i<(count[col][k]||0);i++)b.delete(db.collection(col).doc(k+"_"+i));count[col][k]=n}
 function push(k){const s=JSON.stringify(store[k]),b=db.batch();last[k]=s;(store.dirty=store.dirty||{})[k]=true;
-  if(k==="members")putKey(b,"private",k,store[k]);
+  if(k!=="ledger"&&PRIV.includes(k))putKey(b,"private",k,store[k]);
   else if(k==="ledger"){putKey(b,"private",k,store[k]);putKey(b,"public",k,hideNames(store[k]))}
   else putKey(b,"public",k,store[k]);
   b.commit().then(()=>{if(last[k]===s){delete store.dirty[k];persist()}}).catch(e=>{delete last[k];syncErr(e)})}
 function syncSave(){
+  seal();
   if(!db||!uid)return;
   if(isAdmin&&ready)KEYS.forEach(k=>{if(JSON.stringify(store[k])!==last[k])push(k)});
   clearTimeout(amalT);amalT=setTimeout(sendAmal,1500)
@@ -740,16 +745,21 @@ function read(col,q){const g={};q.forEach(d=>{const x=d.data();(g[x.k]=g[x.k]||[
 function startSync(){
   unsubs.forEach(u=>u());unsubs=[];ready=false;last={};listenReacts();
   if(!isAdmin){listen("public",q=>{const o=read("public",q);let ch=false;
-      KEYS.forEach(k=>{if(o[k]!==undefined&&JSON.stringify(o[k])!==JSON.stringify(store[k])){store[k]=o[k];ch=true}});
+      KEYS.forEach(k=>{if(!SEC.includes(k)&&o[k]!==undefined&&JSON.stringify(o[k])!==JSON.stringify(store[k])){store[k]=o[k];ch=true}});
+      openVault().then(c=>{if(c){persist();redraw()}});
       if(store.members.length){store.members=[];ch=true}
       if(ch){persist();redraw()}});sendAmal();return}
   let pub,prv;
   const merge=()=>{if(!pub||!prv)return;const first=!ready;let ch=false;
+    // move data that older versions published openly into the admin-only area, then erase the open copy
+    SEC.forEach(k=>{if(pub[k]===undefined)return;
+      if(prv[k]===undefined){if(first)store[k]=pub[k];return}
+      const b=db.batch();for(let i=0;i<(count.public[k]||0);i++)b.delete(db.collection("public").doc(k+"_"+i));count.public[k]=0;delete pub[k];b.commit().catch(syncErr)});
     KEYS.forEach(k=>{const v=(PRIV.includes(k)?prv:pub)[k];
       if(v===undefined){if(first)push(k);return}
       if(store.dirty&&store.dirty[k]){if(first)push(k);return}
       const s=JSON.stringify(v);last[k]=s;if(s!==JSON.stringify(store[k])){store[k]=v;ch=true}});
-    ready=true;if(ch){persist();redraw()}};
+    ready=true;if(ch){persist();redraw()}seal()};
   listen("public",q=>{pub=read("public",q);merge()});
   listen("private",q=>{prv=read("private",q);merge()});
   sendAmal();
@@ -763,6 +773,62 @@ function initSync(){
     if(!u){uid="";isAdmin=false;role();auth.signInAnonymously().catch(syncErr);return}
     uid=u.uid;isAdmin=!u.isAnonymous&&u.email===ADMIN_EMAIL;sentAmal="";if(isAdmin&&!store.adminDevice){store.adminDevice=true;persist()}startSync();redraw();if(curTab==="P")drawSettings()});
 }
+/* member PIN: meetings and running work are published only in encrypted form */
+const b64=u=>{let t="";new Uint8Array(u).forEach(c=>t+=String.fromCharCode(c));return btoa(t)},unb=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
+async function derive(pin,salt){const m=await crypto.subtle.importKey("raw",new TextEncoder().encode(pin),"PBKDF2",false,["deriveBits"]);
+  return b64(await crypto.subtle.deriveBits({name:"PBKDF2",hash:"SHA-256",salt:unb(salt),iterations:310000},m,256))}
+const aes=k=>crypto.subtle.importKey("raw",unb(k),"AES-GCM",false,["encrypt","decrypt"]);
+const decrypt=async(v,k)=>JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:unb(v.iv)},await aes(k),unb(v.ct))));
+const keyOk=()=>!!store.vk&&(!store.vault||store.vault.s===store.vsalt);
+const isLocked=()=>!isAdmin&&!keyOk();
+let sealing=false;
+async function seal(){if(!isAdmin||!ready||sealing||!keyOk())return;const plain=JSON.stringify({meets:store.meets,nextMeet:store.nextMeet,runs:store.runs});
+  if(plain===store.sealed&&store.vault)return;sealing=true;
+  try{const iv=crypto.getRandomValues(new Uint8Array(12)),ct=await crypto.subtle.encrypt({name:"AES-GCM",iv},await aes(store.vk),new TextEncoder().encode(plain));
+    store.vault={s:store.vsalt,iv:b64(iv),ct:b64(ct)};store.sealed=plain}finally{sealing=false}save()}
+const wipe=()=>{store.meets=[];store.nextMeet="";store.runs=[]};
+async function openVault(){if(isAdmin)return false;const before=JSON.stringify([store.meets,store.nextMeet,store.runs,store.vk]);
+  if(keyOk()&&store.vault){try{const d=await decrypt(store.vault,store.vk);store.meets=d.meets;store.nextMeet=d.nextMeet;store.runs=d.runs}catch(e){store.vk=""}}
+  if(!keyOk()){store.vk="";if(!store.adminDevice)wipe()}
+  return before!==JSON.stringify([store.meets,store.nextMeet,store.runs,store.vk])}
+async function unlock(pin){const v=store.vault;if(!v)return false;try{const k=await derive(pin,v.s),d=await decrypt(v,k);store.vk=k;store.vsalt=v.s;
+  if(!isAdmin){store.meets=d.meets;store.nextMeet=d.nextMeet;store.runs=d.runs}persist();seal();return true}catch(e){return false}}
+const setMemberPin=()=>sheet("সদস্য পিন সেট করুন",[{k:"a",l:"নতুন পিন (কমপক্ষে ৬ অক্ষর; অক্ষর ও সংখ্যা মিলিয়ে ৮ হলে ভালো)"},{k:"b",l:"পিনটি আবার লিখুন"}],async v=>{
+  if(!ready){sheetErr("ইন্টারনেট সংযোগ লাগবে।");return false}
+  if(v.a.length<6||v.a!==v.b){sheetErr("পিন কমপক্ষে ৬ অক্ষরের হতে হবে এবং দুটি ঘর মিলতে হবে।");return false}
+  const salt=b64(crypto.getRandomValues(new Uint8Array(16)));store.vk=await derive(v.a,salt);store.vsalt=salt;store.vault=null;store.sealed="";persist();await seal();tab(curTab);notice("সদস্য পিন সেট হয়েছে। শুধু নির্দিষ্ট সদস্যদের জানান।")});
+function lockView(sec){let g=sec.querySelector(":scope>.gate");if(!g){g=el("div","gate");sec.prepend(g)}
+  const mode=isLocked()?(store.vault?"ask":"none"):isAdmin?(store.vault&&!keyOk()?"adminAsk":keyOk()?"adminOn":"adminNew"):"open";
+  sec.classList.toggle("lk",isLocked());if(g.dataset.mode===mode)return;g.dataset.mode=mode;g.textContent="";const c=el("div","card");
+  const ask=()=>{const i=el("input","t"),b=el("button","sm p","খুলুন"),m=el("div","sub"),a=el("div","acts");i.type="password";i.placeholder="সদস্য পিন লিখুন";i.setAttribute("aria-label","সদস্য পিন");
+    const go=async()=>{b.disabled=true;const ok=await unlock(i.value);b.disabled=false;if(ok)tab(curTab);else m.textContent="পিন মেলেনি।"};b.onclick=go;i.onkeydown=e=>{if(e.key==="Enter")go()};a.append(b);c.append(i,a,m)};
+  const set=t=>{const b=el("button","sm",t);b.onclick=setMemberPin;c.append(b)};
+  if(mode==="ask"){c.append(el("h3",null,"🔒 নির্দিষ্ট সদস্যদের জন্য"));ask()}
+  else if(mode==="none")c.append(el("h3",null,"🔒 নির্দিষ্ট সদস্যদের জন্য"),el("div","sub","অ্যাডমিন এখনো সদস্য পিন সেট করেননি।"));
+  else if(mode==="adminAsk"){c.append(el("div","sub","এই ফোনে একবার সদস্য পিন দিন, তাহলে নতুন তথ্য সদস্যদের কাছে যাবে।"));ask();set("নতুন পিন দিন")}
+  else if(mode==="adminNew"){c.append(el("div","sub","সদস্য পিন সেট না করা পর্যন্ত এই তথ্য শুধু আপনি দেখবেন।"));set("সদস্য পিন সেট করুন")}
+  else if(mode==="adminOn"){set("সদস্য পিন বদলান")}
+  else{const b=el("button","sm","🔒 এই ফোনে আবার তালা দিন");b.onclick=()=>{store.vk="";if(!store.adminDevice)wipe();persist();tab(curTab)};c.append(b)}
+  g.append(c)}
+
+/* running work, by place */
+let runBy="place";
+const runFields=e=>{const works=[...new Set([...store.slides.filter(x=>x.area!=="মূলনীতি").map(x=>x.title),...(e?[e.work]:[]),"অন্যান্য (নিচে লিখুন)"])];
+  return[{k:"work",l:"কোন কাজ",t:"select",o:works,v:e?e.work:works[0]},{k:"other",l:"তালিকায় না থাকলে কাজের নাম"},{k:"place",l:"কোথায় (মসজিদ ও এলাকার নাম)",v:e&&e.place},{k:"who",l:"দায়িত্বে কে",v:e&&e.who},{k:"date",l:"শুরুর তারিখ",t:"date",v:e?e.date:today()},{k:"status",l:"অবস্থা",t:"select",o:["চলমান","পরিকল্পনাধীন","স্থগিত","সম্পন্ন"],v:e?e.status:"চলমান"},{k:"note",l:"বিস্তারিত (সময়, শিক্ষার্থী সংখ্যা ইত্যাদি)",t:"area",v:e&&e.note}]};
+const runSave=(e,v)=>{const work=v.other||(v.work.startsWith("অন্যান্য")?"":v.work);if(!work||!v.place){sheetErr("কাজের নাম ও জায়গা লিখুন।");return false}
+  const o={work,place:v.place,who:v.who,date:v.date,status:v.status,note:v.note};if(e)store.runs=store.runs.map(x=>x.id===e.id?{...x,...o}:x);else store.runs.push({id:"r"+Date.now(),...o});save();drawRuns()};
+function drawRuns(){const sec=$("#tabW");lockView(sec);let box=sec.querySelector(":scope>.list");if(!box){box=el("div","list");sec.append(box)}box.textContent="";if(isLocked())return role();
+  const top=el("div","top"),add=A(el("button","sm p","+ যোগ করুন"));add.onclick=()=>sheet("চলমান কাজ যোগ করুন",runFields(),v=>runSave(null,v));top.append(el("h3",null,"চলমান কার্যক্রম"),add);box.append(top);
+  const chips=el("div","chips");[["place","জায়গা অনুযায়ী"],["work","কাজ অনুযায়ী"]].forEach(([k,t])=>{const b=el("button",runBy===k?"on":"",t);b.onclick=()=>{runBy=k;drawRuns()};chips.append(b)});box.append(chips);
+  if(!store.runs.length)box.append(el("div","sub","এখনো কোনো কাজ যোগ করা হয়নি।"));
+  const other=runBy==="place"?"work":"place";
+  [...new Set(store.runs.map(x=>x[runBy]))].sort((a,b)=>a.localeCompare(b,"bn")).forEach(g=>{const list=store.runs.filter(x=>x[runBy]===g),c=el("div","card onec");
+    c.append(el("h3",null,(runBy==="place"?"🕌 ":"🌿 ")+g+" ("+bn(list.length)+")"));
+    list.forEach(e=>{const d=el("div","run"),h=el("b",null,e[other]);h.append(el("span","chip"+(e.status==="চলমান"?"":" no"),e.status));d.append(h);
+      const info=[e.who&&"দায়িত্বে: "+e.who,e.date&&"শুরু: "+bn(e.date)].filter(Boolean).join(" | ");if(info)d.append(el("div","sub",info));if(e.note)d.append(el("div",null,e.note));
+      const a=A(el("div","acts")),ed=el("button","sm","সম্পাদনা"),x=el("button","sm d","মুছুন");ed.onclick=()=>sheet("কাজ সম্পাদনা",runFields(e),v=>runSave(e,v));confirmBtn(x,()=>{store.runs=store.runs.filter(y=>y.id!==e.id);save();drawRuns()});a.append(ed,x);d.append(a);c.append(d)});
+    box.append(c)});role()}
+
 const askAdmin=()=>{sheet("অ্যাডমিন পাসওয়ার্ড দিন",[{k:"pin",l:"পাসওয়ার্ড"}],async v=>{
   if(!auth){sheetErr("ইন্টারনেট সংযোগ লাগবে।");return false}
   try{await auth.signInWithEmailAndPassword(ADMIN_EMAIL,v.pin)}catch(e){sheetErr(e.code==="auth/network-request-failed"?"ইন্টারনেট সংযোগ লাগবে।":"পাসওয়ার্ড মেলেনি।");return false}});
