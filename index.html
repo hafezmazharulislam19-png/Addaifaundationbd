@@ -40,6 +40,7 @@ button{font:inherit;cursor:pointer}
 .slide h2{margin:10px 0 8px;font-size:21px;color:var(--accent)}.slide p{margin:6px 0}
 .q{border-left:4px solid var(--accent);padding-left:10px;color:var(--muted);font-size:15px}
 [hidden].ctl,.track[hidden]{display:none}.onep{display:block;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);color:var(--text);padding:9px 0;font:inherit}.onep b{display:block}.onep span{display:block;font-size:14px;opacity:.75}.onep small{margin-left:6px;font-size:11px;font-weight:400;border:1px solid #f2b632;border-radius:999px;padding:1px 7px}.onec h3{color:var(--accent)}
+#banner{position:relative;border-radius:18px;overflow:hidden;aspect-ratio:8/4;margin-bottom:10px}#banner img{width:100%;height:100%;object-fit:cover;display:block}.bnTxt{position:absolute;left:0;right:0;top:12%;text-align:center;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.6)}.bnTxt b{display:block;font-size:19px}.bnTxt span{font-size:13px;color:#f7d37a}#banner.own .bnTxt{display:none}#bnAct[hidden]{display:none}#bnAct{margin:0 0 10px}#nav button[hidden]{display:none}.tile.main{grid-column:1/-1;background:var(--accent);color:var(--on)}
 section.lk>:not(.gate):not(.list){display:none!important}.run{border-top:1px solid var(--line);padding:9px 0}.run b{display:block}.run .chip{margin-left:6px;font-weight:400}
 .ctl{display:flex;align-items:center;justify-content:space-between;margin-top:10px}
 .ctl button{border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:10px;padding:6px 16px;font-size:18px}
@@ -124,7 +125,7 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
 <h1>আদ দাঈ ফাউন্ডেশন বাংলাদেশ</h1>
 <div class="dv"><i></i>✦<i></i></div>
 <div class="sl">সুন্নাহর আলোয় জীবন গড়ি,<br>কল্যাণময় সমাজ গড়ি</div>
-<div class="cvpost" id="cvPost"></div>
+
 <button id="enter">প্রবেশ করুন</button>
 </div>
 <div class="cv lock" id="lock" hidden>
@@ -138,7 +139,7 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
 <div><h1>আদ দাঈ ফাউন্ডেশন বাংলাদেশ</h1><p id="roleTag">সুন্নাহর আলোয় জীবন গড়ি, কল্যাণময় সমাজ গড়ি</p></div></header>
 <button class="sm" id="back" hidden>‹ হোম</button>
 <div id="notice"></div>
-<section id="tabH"><div class="hero" id="hero"></div><div class="tiles" id="tiles"></div></section>
+<section id="tabH"><div id="banner"><img id="bnImg" alt="আদ দাঈ ফাউন্ডেশন বাংলাদেশের কভার ছবি"><div class="bnTxt"><b>আদ দাঈ ফাউন্ডেশন বাংলাদেশ</b><span>ইলম · আখলাক · খিদমাহ</span></div></div><div class="acts adm" id="bnAct"></div><div class="hero" id="hero"></div><div class="tiles" id="tiles"></div></section>
 <section id="tabM" hidden></section>
 <section id="tabK" hidden></section>
 <section id="tabA" hidden>
@@ -175,6 +176,7 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
 <div class="sub">এই তালিকা গোপন রাখুন, বাইরের কাউকে দেবেন না।</div><div class="sub nadm">গোপনীয়তার জন্য সদস্য তালিকা শুধু অ্যাডমিন দেখতে পান।</div><div id="tlist" class="adm"></div>
 </section>
 <section id="tabW" hidden></section>
+<section id="tabX" hidden></section>
 <section id="tabV" hidden>
 <div class="top"><h3>সাপ্তাহিক সভা ও সিদ্ধান্ত</h3><button class="sm p adm" id="addV">+ সভা</button></div>
 
@@ -256,7 +258,7 @@ const FUNDS=["সাধারণ অনুদান","যাকাত","সা�
 const blank=()=>({p:{},n:{},z:{},q:0,d:false});
 
 const KEY="adDaiAppV2";
-let store={name:"",days:{},slides:null,tasks:{},sdocs:{},ledger:[],docs:[],posts:[],members:[],meets:[],nextMeet:"",memberDays:{},pin:"",admin:"",adminOn:false,waLink:"",hijriOff:-1,runs:[],vault:null,vk:"",vsalt:"",sealed:""};
+let store={name:"",days:{},slides:null,tasks:{},sdocs:{},ledger:[],docs:[],posts:[],members:[],meets:[],nextMeet:"",memberDays:{},pin:"",admin:"",adminOn:false,waLink:"",cover:"",hijriOff:-1,runs:[],vault:null,vk:"",vsalt:"",sealed:""};
 function load(){
   try{
     let r=localStorage.getItem(KEY);
@@ -316,7 +318,7 @@ function listenReacts(){unsubs.push(db.collection("react").onSnapshot({includeMe
 /* posts / cover */
 const latestPost=()=>[...store.posts].sort((a,b)=>b.ts-a.ts)[0];
 function drawCover(){
-  const c=$("#cvPost");c.textContent="";const p=latestPost();if(!p)return;
+  const c=$("#cvPost");if(!c)return;c.textContent="";const p=latestPost();if(!p)return;
   if(p.image){const i=el("img");i.src=p.image;i.alt="আজকের ছবি";c.append(i)}
   c.append(el("div","c3",p.text));if(p.src)c.append(el("div",null,p.src));
 }
@@ -341,15 +343,22 @@ function postCard(){
 }
 
 /* home */
+function drawBanner(){$("#bnImg").src=store.cover||ART;$("#banner").classList.toggle("own",!!store.cover);
+  const a=$("#bnAct");a.textContent="";const b=el("button","sm","🖼 কভার ফটো বদলান");
+  b.onclick=()=>sheet("কভার ফটো (আড়াআড়ি ছবি ভালো দেখাবে)",[{k:"f",l:"ছবি",t:"file"}],async v=>{if(!v.f.length)return false;store.cover=await shrink(v.f[0],1200);save();drawBanner()});a.append(b);
+  if(store.cover){const x=el("button","sm d","আগেরটায় ফিরুন");x.onclick=()=>{store.cover="";save();drawBanner()};a.append(x)}}
+function drawTiles(){const lk=isLocked(),first=["A","M","K"];
+  const list=[...first.map(k=>TABS.find(t=>t[0]===k)),...TABS.filter(t=>!first.includes(t[0]))].filter(([k])=>lk?OPEN.includes(k):k!=="X");
+  const box=$("#tiles");box.textContent="";list.forEach(([k,i,t])=>{const b=el("button","tile"+(k==="A"?" main":""));b.append(el("b",null,i),el("span",null,t));b.onclick=()=>tab(k);box.append(b)});markNav()}
 function drawHome(){
-  const h=$("#hero");h.textContent="";
+  drawBanner();drawTiles();const h=$("#hero");h.textContent="";
   h.append(postCard());
   const r=store.days[today()],c2=el("div","card");c2.append(el("h3",null,"আজকের আমল"),el("div","big2",bn(score(r))+"%"),el("div","sub",r?head(r):"আজ এখনো কিছু লেখা হয়নি।"));
   const b=el("button","sm p","আমল লিখুন");b.onclick=()=>tab("A");c2.append(b);h.append(c2);
+  if(isLocked()){role();return}
   const c3=el("div","card");c3.append(el("h3",null,"লক্ষ্য"),el("p",null,"কুরআন ও সুন্নাহর বিশুদ্ধ জ্ঞান প্রচার, নীতি-নৈতিকতার চর্চা এবং নিঃস্বার্থ মানবসেবার মাধ্যমে একটি আদর্শ ও কল্যাণময় সমাজ বিনির্মাণ করা।"),el("h3",null,"উদ্দেশ্য"),el("p",null,"আল্লাহর সন্তুষ্টি অর্জন এবং দুনিয়া ও আখেরাতের কল্যাণ লাভ।"));h.append(c3);
   const t=totals(),c4=el("div","card");c4.append(el("h3",null,"বর্তমান জের"),el("div","big2",tk(t.i-t.o)),el("div","sub","আদায়/জমা "+tk(t.i)+" | ব্যয় "+tk(t.o)));
   const b4=el("button","sm p","হিসাব দেখুন");b4.onclick=()=>tab("L");c4.append(b4);h.append(c4);
-  if(isLocked()){const c=el("div","card"),b=el("button","sm p","পিন দিয়ে খুলুন");b.onclick=()=>tab("V");c.append(el("h3",null,"সভা ও সিদ্ধান্ত"),el("div","sub","🔒 শুধু নির্দিষ্ট সদস্যদের জন্য"),b);h.append(c)}
   const c5=el("div","card"),lm=[...store.meets].sort((a,b)=>b.date.localeCompare(a.date))[0];
   c5.append(el("h3",null,"সভা ও সিদ্ধান্ত"),el("div","sub","পরবর্তী সভা: "+(store.nextMeet?bn(store.nextMeet):"ঠিক হয়নি")));
   if(lm)c5.append(el("p",null,"সর্বশেষ সিদ্ধান্ত ("+bn(lm.date)+"): "+(lm.decision||"-")));
@@ -360,16 +369,17 @@ function drawHome(){
   const b6=el("button","sm p","নির্দেশিকা পড়ুন");b6.onclick=()=>tab("G");c6.append(b6);h.append(c6);
   role();
 }
-const TABS=[["M","📖","মূলনীতি"],["K","🌿","কার্যক্রম"],["A","🕌","দৈনিক আমল"],["R","📊","আমলের রিপোর্ট"],["L","💰","আয়-ব্যয়"],["W","📍","চলমান কার্যক্রম"],["V","📝","সভা ও সিদ্ধান্ত"],["C","💬","আলোচনা (হোয়াটসঅ্যাপ)"],["T","👥","সদস্য তালিকা"],["D","🗂","সাধারণ ডকুমেন্ট"],["G","❓","নির্দেশিকা"],["P","⚙️","সেটিং"]];
-TABS.forEach(([k,i,t])=>{const b=el("button","tile");b.append(el("b",null,i),el("span",null,t));b.onclick=()=>tab(k);$("#tiles").append(b)});
+const ART="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA4MDAgMzAwIiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJ4TWlkWU1heCBzbGljZSI+CjxkZWZzPjxsaW5lYXJHcmFkaWVudCBpZD0iZyIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzA0M2QyNCIvPjxzdG9wIG9mZnNldD0iLjYiIHN0b3AtY29sb3I9IiMwMDcyM2YiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNkOWE1MmIiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz4KPHBhdGggZmlsbD0idXJsKCNnKSIgZD0iTTAgMEg4MDBWMzAwSDBaIi8+PGcgc3Ryb2tlPSIjZjJiNjMyIiBzdHJva2Utb3BhY2l0eT0iLjE2IiBzdHJva2Utd2lkdGg9IjEwIj48cGF0aCBkPSJNNDAwIDE5MEw3MCAtMTAiIC8+PHBhdGggZD0iTTQwMCAxOTBMMTM2IC0xMCIgLz48cGF0aCBkPSJNNDAwIDE5MEwyMDIgLTEwIiAvPjxwYXRoIGQ9Ik00MDAgMTkwTDI2OCAtMTAiIC8+PHBhdGggZD0iTTQwMCAxOTBMMzM0IC0xMCIgLz48cGF0aCBkPSJNNDAwIDE5MEw0MDAgLTEwIiAvPjxwYXRoIGQ9Ik00MDAgMTkwTDQ2NiAtMTAiIC8+PHBhdGggZD0iTTQwMCAxOTBMNTMyIC0xMCIgLz48cGF0aCBkPSJNNDAwIDE5MEw1OTggLTEwIiAvPjxwYXRoIGQ9Ik00MDAgMTkwTDY2NCAtMTAiIC8+PHBhdGggZD0iTTQwMCAxOTBMNzMwIC0xMCIgLz48L2c+PGcgZmlsbD0iI2Y3ZDM3YSI+PHBhdGggdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNjAgNTApIHNjYWxlKDAuNykiIGQ9Ik0wLTEwTDIuNi0yLjZMMTAgMEwyLjYgMi42TDAgMTBMLTIuNiAyLjZMLTEwIDBMLTIuNi0yLjZaIi8+PHBhdGggdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMTMwIDk1KSBzY2FsZSgwLjQpIiBkPSJNMC0xMEwyLjYtMi42TDEwIDBMMi42IDIuNkwwIDEwTC0yLjYgMi42TC0xMCAwTC0yLjYtMi42WiIvPjxwYXRoIHRyYW5zZm9ybT0idHJhbnNsYXRlKDIzMCAzNSkgc2NhbGUoMC41KSIgZD0iTTAtMTBMMi42LTIuNkwxMCAwTDIuNiAyLjZMMCAxMEwtMi42IDIuNkwtMTAgMEwtMi42LTIuNloiLz48cGF0aCB0cmFuc2Zvcm09InRyYW5zbGF0ZSg1OTAgNDUpIHNjYWxlKDAuOCkiIGQ9Ik0wLTEwTDIuNi0yLjZMMTAgMEwyLjYgMi42TDAgMTBMLTIuNiAyLjZMLTEwIDBMLTIuNi0yLjZaIi8+PHBhdGggdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNjkwIDkwKSBzY2FsZSgwLjQ1KSIgZD0iTTAtMTBMMi42LTIuNkwxMCAwTDIuNiAyLjZMMCAxMEwtMi42IDIuNkwtMTAgMEwtMi42LTIuNloiLz48cGF0aCB0cmFuc2Zvcm09InRyYW5zbGF0ZSg3NTAgMzApIHNjYWxlKDAuNikiIGQ9Ik0wLTEwTDIuNi0yLjZMMTAgMEwyLjYgMi42TDAgMTBMLTIuNiAyLjZMLTEwIDBMLTIuNi0yLjZaIi8+PHBhdGggdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNTIwIDgwKSBzY2FsZSgwLjM1KSIgZD0iTTAtMTBMMi42LTIuNkwxMCAwTDIuNiAyLjZMMCAxMEwtMi42IDIuNkwtMTAgMEwtMi42LTIuNloiLz48L2c+CjxwYXRoIGZpbGw9IiMwYTVjMzciIGQ9Ik0yMCAzMDBWMjYwUTIwIDIyOS40IDY1LjAgMjA0LjJRMTEwIDIyOS40IDExMCAyNjBWMzAwWk0xMjAgMzAwVjIzMFExMjAgMjA5LjYgMTUwLjAgMTkyLjhRMTgwIDIwOS42IDE4MCAyMzBWMzAwWk02NDAgMzAwVjIzNFE2NDAgMjEzLjYgNjcwLjAgMTk2LjhRNzAwIDIxMy42IDcwMCAyMzRWMzAwWk03MDAgMzAwVjI2NFE3MDAgMjMzLjQgNzQ1LjAgMjA4LjJRNzkwIDIzMy40IDc5MCAyNjRWMzAwWk0xOTUgMzAwVjE4MGgtNHYtOGg0di0xNHE3LTE0IDE0IDB2MTRoNHY4aC00VjMwMFpNNTkwIDMwMFYxODBoLTR2LThoNHYtMTRxNy0xNCAxNCAwdjE0aDR2OGgtNFYzMDBaIi8+CjxwYXRoIGZpbGw9IiMwMzJiMTkiIGQ9Ik0zMjAgMzAwVjI0MlEzMjAgMTg3LjYgNDAwLjAgMTQyLjhRNDgwIDE4Ny42IDQ4MCAyNDJWMzAwWk0yNDUgMzAwVjI2NFEyNDUgMjM4LjUgMjgyLjUgMjE3LjVRMzIwIDIzOC41IDMyMCAyNjRWMzAwWk00ODAgMzAwVjI2NFE0ODAgMjM4LjUgNTE3LjUgMjE3LjVRNTU1IDIzOC41IDU1NSAyNjRWMzAwWk0yMjUgMzAwVjE1MGgtNHYtOGg0di0xNHE3LTE0IDE0IDB2MTRoNHY4aC00VjMwMFpNNTYyIDMwMFYxNTBoLTR2LThoNHYtMTRxNy0xNCAxNCAwdjE0aDR2OGgtNFYzMDBaTTAgMjcwSDgwMFYzMDBIMFoiLz4KPHBhdGggZmlsbD0iI2YyYjYzMiIgZD0iTTM4MiAzMDB2LTMwcTE4LTMwIDM2IDB2MzBaTTI3MiAzMDB2LTE4cTktMTYgMTggMHYxOFpNNTEwIDMwMHYtMThxOS0xNiAxOCAwdjE4WiIvPjwvc3ZnPg==";
+const OPEN=["H","M","K","A","P","X"];
+const TABS=[["X","🔒","সদস্য এলাকা"],["M","📖","মূলনীতি"],["K","🌿","প্রস্তাবিত কার্যক্রম"],["A","🕌","দৈনিক আমল"],["R","📊","আমলের রিপোর্ট"],["L","💰","আয়-ব্যয়"],["W","📍","চলমান কার্যক্রম"],["V","📝","সভা ও সিদ্ধান্ত"],["C","💬","আলোচনা (হোয়াটসঅ্যাপ)"],["T","👥","সদস্য তালিকা"],["D","🗂","সাধারণ ডকুমেন্ট"],["G","❓","নির্দেশিকা"],["P","⚙️","সেটিং"]];
 let curTab="H";
 function afterRole(){tab(curTab)}
-function tab(n){curTab=n;markNav();syncBack();["H",...TABS.map(x=>x[0])].forEach(k=>{$("#tab"+k).hidden=k!==n});$("#back").hidden=n==="H";window.scrollTo(0,0);
-  ({H:drawHome,M:()=>vM.draw(),K:()=>vK.draw(),A:drawAmal,R:()=>{drawProg();drawAll()},L:drawLedger,D:drawDocs,T:drawMem,V:drawMeets,W:drawRuns,P:drawSettings,G:drawGuide,C:drawWa})[n]();role()}
+function tab(n){if(!OPEN.includes(n)&&isLocked())n="X";curTab=n;markNav();syncBack();["H",...TABS.map(x=>x[0])].forEach(k=>{$("#tab"+k).hidden=k!==n});$("#back").hidden=n==="H";window.scrollTo(0,0);
+  ({H:drawHome,M:()=>vM.draw(),K:()=>vK.draw(),A:drawAmal,R:()=>{drawProg();drawAll()},L:drawLedger,D:drawDocs,T:drawMem,V:drawMeets,W:drawRuns,X:()=>lockView($("#tabX")),P:drawSettings,G:drawGuide,C:drawWa})[n]();role()}
 $("#back").onclick=()=>tab("H");
 /* bottom menu */
-[["H","🏠","হোম"],["A","🕌","আমল"],["L","💰","হিসাব"],["P","⚙️","সেটিং"]].forEach(([k,i,t])=>{const b=el("button",k==="H"?"on":"");b.dataset.k=k;b.append(el("b",null,i),el("span",null,t));b.onclick=()=>tab(k);$("#nav").append(b)});
-function markNav(){document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.k===curTab))}
+[["H","🏠","হোম"],["A","🕌","আমল"],["L","💰","হিসাব"],["X","🔒","সদস্য"],["P","⚙️","সেটিং"]].forEach(([k,i,t])=>{const b=el("button",k==="H"?"on":"");b.dataset.k=k;b.append(el("b",null,i),el("span",null,t));b.onclick=()=>tab(k);$("#nav").append(b)});
+function markNav(){document.querySelectorAll("#nav button").forEach(b=>{b.classList.toggle("on",b.dataset.k===curTab);if(b.dataset.k==="L")b.hidden=isLocked();if(b.dataset.k==="X")b.hidden=!isLocked()})}
 /* phone back button: close the form first, then return home */
 let depth=(history.state&&history.state.d)||0,skipPop=false;
 function syncBack(){
@@ -405,7 +415,7 @@ function mkView(root,title,pred,defArea,withDocs){
     all.filter(s=>!ov&&(area==="সব"||s.area===area)).forEach(s=>{
       const d=el("div","slide");d.append(el("span","tag",s.area),el("h2",null,s.title));s.lines.forEach(x=>d.append(el("p",null,x)));
       if(s.title==="লক্ষ্য ও উদ্দেশ্য")d.append(el("p","q",AY));
-      if(withDocs){
+      if(withDocs&&!isLocked()){
         const tkb=el("div","tk");tkb.append(el("b",null,"কাজের তালিকা"));const it=store.tasks[s.id]||[];
         it.forEach((t,i)=>{const r=el("div","tr"+(t.done?" done":"")),cb=el("input");cb.type="checkbox";cb.checked=!!t.done;cb.disabled=!isAdmin;
           cb.onchange=()=>{it[i].done=cb.checked;store.tasks[s.id]=it;save();draw(true)};
@@ -712,7 +722,7 @@ $("#pinGo").onclick=unlock;$("#pinIn").onkeydown=e=>{if(e.key==="Enter")unlock()
 /* ---- server sync (Firebase) ---- */
 const FB={apiKey:"AIzaSyBnsfLt3yJxxfUgHEjG4FzKiihUEnYGBvA",authDomain:"ad-dai-foundation.firebaseapp.com",projectId:"ad-dai-foundation",storageBucket:"ad-dai-foundation.firebasestorage.app",messagingSenderId:"524601324840",appId:"1:524601324840:web:93a91df98634e65cae4c1d"};
 const ADMIN_EMAIL="admin@ad-dai-foundation.firebaseapp.com";
-const KEYS=["posts","slides","tasks","sdocs","ledger","members","meets","nextMeet","docs","waLink","hijriOff","runs","vault"],SEC=["meets","nextMeet","runs"],PRIV=["ledger","members",...SEC],CH=200000;
+const KEYS=["posts","slides","tasks","sdocs","ledger","members","meets","nextMeet","docs","waLink","hijriOff","runs","vault","cover"],SEC=["meets","nextMeet","runs","docs","sdocs","tasks","ledger"],BLANK={meets:[],nextMeet:"",runs:[],docs:[],sdocs:{},tasks:{},ledger:[]},PRIV=["members",...SEC],CH=200000;
 let db=null,auth=null,uid="",ready=false,unsubs=[],last={},count={public:{},private:{}},amalT=0,sentAmal="";
 const hideNames=l=>l.map(e=>({...e,who:"",note:"",purpose:""}));
 function redraw(){drawCover();if($("#ov").hidden&&!["A","P"].includes(curTab))tab(curTab);else role()}
@@ -721,8 +731,7 @@ function putKey(b,col,k,val){const s=JSON.stringify(val),n=Math.max(1,Math.ceil(
   for(let i=0;i<n;i++)b.set(db.collection(col).doc(k+"_"+i),{k,i,n,s:s.slice(i*CH,(i+1)*CH)});
   for(let i=n;i<(count[col][k]||0);i++)b.delete(db.collection(col).doc(k+"_"+i));count[col][k]=n}
 function push(k){const s=JSON.stringify(store[k]),b=db.batch();last[k]=s;(store.dirty=store.dirty||{})[k]=true;
-  if(k!=="ledger"&&PRIV.includes(k))putKey(b,"private",k,store[k]);
-  else if(k==="ledger"){putKey(b,"private",k,store[k]);putKey(b,"public",k,hideNames(store[k]))}
+  if(PRIV.includes(k))putKey(b,"private",k,store[k]);
   else putKey(b,"public",k,store[k]);
   b.commit().then(()=>{if(last[k]===s){delete store.dirty[k];persist()}}).catch(e=>{delete last[k];syncErr(e)})}
 function syncSave(){
@@ -782,17 +791,19 @@ const decrypt=async(v,k)=>JSON.parse(new TextDecoder().decode(await crypto.subtl
 const keyOk=()=>!!store.vk&&(!store.vault||store.vault.s===store.vsalt);
 const isLocked=()=>!isAdmin&&!keyOk();
 let sealing=false;
-async function seal(){if(!isAdmin||!ready||sealing||!keyOk())return;const plain=JSON.stringify({meets:store.meets,nextMeet:store.nextMeet,runs:store.runs});
+async function seal(){if(!isAdmin||!ready||sealing||!keyOk())return;const plain=JSON.stringify(Object.fromEntries(SEC.map(k=>[k,k==="ledger"?hideNames(store[k]):store[k]])));
   if(plain===store.sealed&&store.vault)return;sealing=true;
   try{const iv=crypto.getRandomValues(new Uint8Array(12)),ct=await crypto.subtle.encrypt({name:"AES-GCM",iv},await aes(store.vk),new TextEncoder().encode(plain));
     store.vault={s:store.vsalt,iv:b64(iv),ct:b64(ct)};store.sealed=plain}finally{sealing=false}save()}
-const wipe=()=>{store.meets=[];store.nextMeet="";store.runs=[]};
-async function openVault(){if(isAdmin)return false;const before=JSON.stringify([store.meets,store.nextMeet,store.runs,store.vk]);
-  if(keyOk()&&store.vault){try{const d=await decrypt(store.vault,store.vk);store.meets=d.meets;store.nextMeet=d.nextMeet;store.runs=d.runs}catch(e){store.vk=""}}
+const wipe=()=>SEC.forEach(k=>{store[k]=structuredClone(BLANK[k])});
+const fill=d=>SEC.forEach(k=>{store[k]=d[k]??structuredClone(BLANK[k])});
+const snap=()=>JSON.stringify([...SEC.map(k=>store[k]),store.vk]);
+async function openVault(){if(isAdmin)return false;const before=snap();
+  if(keyOk()&&store.vault){try{const d=await decrypt(store.vault,store.vk);fill(d)}catch(e){store.vk=""}}
   if(!keyOk()){store.vk="";if(!store.adminDevice)wipe()}
-  return before!==JSON.stringify([store.meets,store.nextMeet,store.runs,store.vk])}
+  return before!==snap()}
 async function unlock(pin){const v=store.vault;if(!v)return false;try{const k=await derive(pin,v.s),d=await decrypt(v,k);store.vk=k;store.vsalt=v.s;
-  if(!isAdmin){store.meets=d.meets;store.nextMeet=d.nextMeet;store.runs=d.runs}persist();seal();return true}catch(e){return false}}
+  if(!isAdmin)fill(d);persist();seal();return true}catch(e){return false}}
 const setMemberPin=()=>sheet("সদস্য পিন সেট করুন",[{k:"a",l:"নতুন পিন (কমপক্ষে ৬ অক্ষর; অক্ষর ও সংখ্যা মিলিয়ে ৮ হলে ভালো)"},{k:"b",l:"পিনটি আবার লিখুন"}],async v=>{
   if(!ready){sheetErr("ইন্টারনেট সংযোগ লাগবে।");return false}
   if(v.a.length<6||v.a!==v.b){sheetErr("পিন কমপক্ষে ৬ অক্ষরের হতে হবে এবং দুটি ঘর মিলতে হবে।");return false}
@@ -801,7 +812,7 @@ function lockView(sec){let g=sec.querySelector(":scope>.gate");if(!g){g=el("div"
   const mode=isLocked()?(store.vault?"ask":"none"):isAdmin?(store.vault&&!keyOk()?"adminAsk":keyOk()?"adminOn":"adminNew"):"open";
   sec.classList.toggle("lk",isLocked());if(g.dataset.mode===mode)return;g.dataset.mode=mode;g.textContent="";const c=el("div","card");
   const ask=()=>{const i=el("input","t"),b=el("button","sm p","খুলুন"),m=el("div","sub"),a=el("div","acts");i.type="password";i.placeholder="সদস্য পিন লিখুন";i.setAttribute("aria-label","সদস্য পিন");
-    const go=async()=>{b.disabled=true;const ok=await unlock(i.value);b.disabled=false;if(ok)tab(curTab);else m.textContent="পিন মেলেনি।"};b.onclick=go;i.onkeydown=e=>{if(e.key==="Enter")go()};a.append(b);c.append(i,a,m)};
+    const go=async()=>{b.disabled=true;const ok=await unlock(i.value);b.disabled=false;if(ok)tab(curTab==="X"?"H":curTab);else m.textContent="পিন মেলেনি।"};b.onclick=go;i.onkeydown=e=>{if(e.key==="Enter")go()};a.append(b);c.append(i,a,m)};
   const set=t=>{const b=el("button","sm",t);b.onclick=setMemberPin;c.append(b)};
   if(mode==="ask"){c.append(el("h3",null,"🔒 নির্দিষ্ট সদস্যদের জন্য"));ask()}
   else if(mode==="none")c.append(el("h3",null,"🔒 নির্দিষ্ট সদস্যদের জন্য"),el("div","sub","অ্যাডমিন এখনো সদস্য পিন সেট করেননি।"));
